@@ -187,5 +187,4 @@ Controller simulation example:
 ```json
 { "junction_id": "YOUR_JUNCTION_ID", "response": "DELAYED_ACK", "delay_ms": 5000 }
 ```
-#   F a c t o r y - T r a f f i c - I n t e r l o c k  
- 
+#
