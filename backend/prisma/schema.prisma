@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Junction {
+  id                  String          @id @default(cuid())
+  name                String
+  activeMode          String          @default("AUTOMATIC")
+  activePhase         String          @default("ALL_RED")
+  desiredState        String          @default("ALL_RED")
+  actualState         String          @default("ALL_RED")
+  controllerStatus    String          @default("ONLINE")
+  manualDirection     String?
+  manualExpiresAt     DateTime?
+  transitionStartedAt DateTime?
+  version             Int             @default(0)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  queues              VehicleQueue[]
+  events              TelemetryEvent[]
+  audits              AuditLog[]
+}
+
+model VehicleQueue {
+  id            String   @id @default(cuid())
+  junctionId    String
+  direction     String
+  vehicleType   String
+  count         Int      @default(0)
+  lastArrivalAt DateTime?
+  lastServedAt  DateTime?
+  junction      Junction @relation(fields: [junctionId], references: [id], onDelete: Cascade)
+
+  @@unique([junctionId, direction, vehicleType])
+  @@index([junctionId, direction])
+}
+
+model TelemetryEvent {
+  id          String   @id @default(cuid())
+  eventId     String   @unique
+  junctionId  String
+  vehicleId   String
+  vehicleType String
+  direction   String
+  eventType   String
+  sequenceNo  Int
+  occurredAt  DateTime
+  receivedAt  DateTime @default(now())
+  junction    Junction @relation(fields: [junctionId], references: [id], onDelete: Cascade)
+
+  @@unique([junctionId, vehicleId, sequenceNo])
+  @@index([junctionId, receivedAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  junctionId String
+  eventType  String
+  direction  String?
+  mode       String?
+  details    String
+  createdAt  DateTime @default(now())
+  junction   Junction @relation(fields: [junctionId], references: [id], onDelete: Cascade)
+
+  @@index([junctionId, createdAt])
+}

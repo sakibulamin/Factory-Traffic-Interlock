@@ -1,0 +1,10 @@
+import { Router } from "express";
+import * as controller from "./junction.controller";
+import { asyncHandler } from "../../middleware/async-handler";
+import { getHistory } from "../audit/audit.service";
+const router = Router();
+router.get("/", asyncHandler(controller.list));
+router.post("/", asyncHandler(controller.create));
+router.get("/:id", asyncHandler(controller.get));
+router.get("/:id/history", asyncHandler(async (req,res) => res.json({ success:true, data: await getHistory(req.params.id, req.query as any) })));
+export default router;

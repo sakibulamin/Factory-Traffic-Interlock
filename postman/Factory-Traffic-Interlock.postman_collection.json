@@ -1,0 +1,20 @@
+{
+  "info": {"name":"Factory Traffic & Bay Interlock API","description":"Assessment API collection. Create a junction first; save its returned ID in junctionId.","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable":[{"key":"baseUrl","value":"http://localhost:5000/api"},{"key":"junctionId","value":"replace-with-junction-id"}],
+  "item":[
+    {"name":"Health","request":{"method":"GET","url":"{{baseUrl}}/health"}},
+    {"name":"Junctions","item":[
+      {"name":"List junctions","request":{"method":"GET","url":"{{baseUrl}}/junctions"}},
+      {"name":"Create Junction B","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"name\": \"Junction B\"\n}"},"url":"{{baseUrl}}/junctions"}},
+      {"name":"Get junction","request":{"method":"GET","url":"{{baseUrl}}/junctions/{{junctionId}}"}},
+      {"name":"Audit history","request":{"method":"GET","url":"{{baseUrl}}/junctions/{{junctionId}}/history?limit=100"}},
+      {"name":"Manual green request","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"command\": \"MANUAL_GREEN_REQUEST\",\n  \"direction\": \"NORTH\",\n  \"expires_in_minutes\": 15\n}"},"url":"{{baseUrl}}/junctions/{{junctionId}}/commands"}},
+      {"name":"Return to automatic","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"command\": \"RETURN_TO_AUTOMATIC\"\n}"},"url":"{{baseUrl}}/junctions/{{junctionId}}/commands"}}
+    ]},
+    {"name":"Telemetry","item":[
+      {"name":"Vehicle arrived","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"event_id\": \"evt-001\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"vehicle_id\": \"TRUCK-001\",\n  \"vehicle_type\": \"TRUCK\",\n  \"direction\": \"NORTH\",\n  \"event_type\": \"VEHICLE_ARRIVED\",\n  \"sequence_no\": 1,\n  \"timestamp\": \"2026-12-06T12:00:00.000Z\"\n}"},"url":"{{baseUrl}}/telemetry/events"}},
+      {"name":"Vehicle cleared","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"event_id\": \"evt-002\",\n  \"junction_id\": \"{{junctionId}}\",\n  \"vehicle_id\": \"TRUCK-001\",\n  \"vehicle_type\": \"TRUCK\",\n  \"direction\": \"NORTH\",\n  \"event_type\": \"VEHICLE_CLEARED\",\n  \"sequence_no\": 2,\n  \"timestamp\": \"2026-12-06T12:00:05.000Z\"\n}"},"url":"{{baseUrl}}/telemetry/events"}}
+    ]},
+    {"name":"Controller","item":[{"name":"Set next response to NACK","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"junction_id\": \"{{junctionId}}\",\n  \"response\": \"NACK\"\n}"},"url":"{{baseUrl}}/controller/ack"}}]}
+  ]
+}
